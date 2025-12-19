@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Shorthand Transcription Checker</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      padding: 15px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    .wrong {
+      color: red;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>Original Text</h2>
+<textarea id="original" placeholder="Paste original text here"></textarea>
+
+<h2>Type Your Transcription</h2>
+<textarea id="typed" placeholder="Type here" onpaste="return false"></textarea>
+
+<button onclick="check()">Check</button>
+
+<h3 id="result"></h3>
+<div id="output"></div>
+
+<script>
+function clean(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^\w\s]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function check() {
+  let oText = document.getElementById("original").value;
+  let tText = document.getElementById("typed").value;
+
+  if (!tText.trim()) {
+    alert("Type the transcription first");
+    return;
+  }
+
+  let o = clean(oText).split(" ");
+  let t = clean(tText).split(" ");
+
+  let i = 0, j = 0;
+  let errors = 0;
+  let result = [];
+
+  while (i < o.length || j < t.length) {
+    if (o[i] === t[j]) {
+      result.push(o[i]);
+      i++; j++;
+    } else {
+      if (t[j]) {
+        result.push('<span class="wrong">' + t[j] + '</span>');
+        errors++;
+        j++;
+      }
+      if (o[i]) i++;
+    }
+  }
+
+  let accuracy = ((o.length - errors) / o.length) * 100;
+  if (accuracy < 0) accuracy = 0;
+
+  document.getElementById("result").innerText =
+    "Total Words: " + o.length +
+    " | Errors: " + errors +
+    " | Accuracy: " + accuracy.toFixed(2) + "%";
+
+  document.getElementById("output").innerHTML = result.join(" ");
+}
+</script>
+
+</body>
+</html>
